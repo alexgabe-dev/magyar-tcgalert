@@ -1,0 +1,10 @@
+services:
+  tcgalert:
+    build: .
+    container_name: tcgalert
+    restart: unless-stopped
+    env_file:
+      - .env
+    volumes:
+      - ./data:/app/data
+      - ./logs:/app/logs
