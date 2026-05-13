@@ -12,6 +12,8 @@
     "migrate:dev": "tsx src/db/migrate.ts",
     "prisma:generate": "prisma generate",
     "lint": "eslint \"src/**/*.ts\"",
+    "test": "tsx --test test/alertService.pushover.test.ts",
+    "pushover:test": "tsx src/scripts/testPushover.ts",
     "scan:once": "tsx src/index.ts --once",
     "stock": "tsx src/reports/stockReport.ts",
     "export:excel": "tsx src/reports/stockReport.ts --excel"

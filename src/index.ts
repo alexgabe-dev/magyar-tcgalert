@@ -15,7 +15,13 @@ async function main(): Promise<void> {
   }
 
   logger.info(
-    { enabledStores: adapters.map((adapter) => adapter.id), intervalSeconds: config.scanIntervalSeconds, once },
+    {
+      enabledStores: adapters.map((adapter) => adapter.id),
+      intervalSeconds: config.scanIntervalSeconds,
+      once,
+      discordConfigured: !!config.discordWebhookUrl,
+      pushoverConfigured: !!config.pushoverApiToken && !!config.pushoverUserKey
+    },
     "tcgalert starting"
   );
 

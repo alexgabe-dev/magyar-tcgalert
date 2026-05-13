@@ -1,4 +1,4 @@
-import axios, { type AxiosInstance } from "axios";
+import axios, { type AxiosError, type AxiosInstance } from "axios";
 import { config } from "../config.js";
 import { logger } from "../logger.js";
 import { sleep } from "./sleep.js";
@@ -33,7 +33,7 @@ export class HttpClient {
         lastError = error;
         if (attempt === config.requestRetries) break;
         const delay = Math.min(30000, 500 * 2 ** attempt);
-        logger.warn({ storeId: this.storeId, url, attempt: attempt + 1, delay, err: error }, "HTTP request failed, retrying");
+        logger.warn({ storeId: this.storeId, url, attempt: attempt + 1, delay, err: serializeHttpError(error) }, "HTTP request failed, retrying");
         await sleep(delay);
       }
       attempt += 1;
@@ -50,4 +50,27 @@ export class HttpClient {
     }
     this.lastRequestAt = Date.now();
   }
+}
+
+export function serializeHttpError(error: unknown): Record<string, unknown> {
+  if (axios.isAxiosError(error)) {
+    const axiosError = error as AxiosError;
+    return {
+      name: axiosError.name,
+      message: axiosError.message,
+      code: axiosError.code,
+      status: axiosError.response?.status,
+      statusText: axiosError.response?.statusText,
+      cfMitigated: axiosError.response?.headers?.["cf-mitigated"]
+    };
+  }
+
+  if (error instanceof Error) {
+    return {
+      name: error.name,
+      message: error.message
+    };
+  }
+
+  return { message: String(error) };
 }

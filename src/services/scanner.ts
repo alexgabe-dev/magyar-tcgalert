@@ -11,6 +11,7 @@ export class Scanner {
   private readonly events = new EventRepository();
   private readonly scanRuns = new ScanRunRepository();
   private readonly alerts = new AlertService();
+  private readonly storesWithCompletedInitialScan = new Set<string>();
 
   async scanStore(store: StoreAdapter): Promise<void> {
     const run = await this.scanRuns.create(store.id);
@@ -19,6 +20,11 @@ export class Scanner {
     try {
       const scrapedProducts = await store.scan();
       let eventsCreated = 0;
+      const suppressPushoverAlerts = !this.storesWithCompletedInitialScan.has(store.id);
+
+      if (suppressPushoverAlerts) {
+        logger.info({ storeId: store.id }, "Suppressing Pushover alerts during initial scan");
+      }
 
       for (const scraped of scrapedProducts) {
         const existing = await this.products.findByStoreExternalId(scraped.storeId, scraped.externalId);
@@ -36,11 +42,12 @@ export class Scanner {
               { storeId: store.id, eventType: event.eventType, product: scraped.name, oldValue: event.oldValue, newValue: event.newValue },
               "Product change detected"
             );
-            await this.alerts.sendDiscordAlert(store, event);
+            await this.alerts.sendAlerts(store, event, { suppressPushover: suppressPushoverAlerts });
           }
         }
       }
 
+      this.storesWithCompletedInitialScan.add(store.id);
       await this.scanRuns.finishSuccess(run.id, scrapedProducts.length, eventsCreated);
       logger.info({ storeId: store.id, scanRunId: run.id, productsFound: scrapedProducts.length, eventsCreated }, "Scan finished");
     } catch (error) {

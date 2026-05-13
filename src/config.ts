@@ -27,10 +27,13 @@ export const config = {
   tcgboltScanDetailPages: parseBoolean("TCGBOLT_SCAN_DETAIL_PAGES", true),
   cobracardScanDetailPages: parseBoolean("COBRACARD_SCAN_DETAIL_PAGES", true),
   gamerunnerScanDetailPages: parseBoolean("GAMERUNNER_SCAN_DETAIL_PAGES", true),
+  reflexshopScanDetailPages: parseBoolean("REFLEXSHOP_SCAN_DETAIL_PAGES", true),
   enabledStores: (process.env.ENABLED_STORES ?? "tcgbolt")
     .split(",")
     .map((store) => store.trim())
     .filter(Boolean),
   alertOnNewProducts: parseBoolean("ALERT_ON_NEW_PRODUCTS", true),
+  pushoverApiToken: process.env.PUSHOVER_API_TOKEN ?? "",
+  pushoverUserKey: process.env.PUSHOVER_USER_KEY ?? "",
   logLevel: process.env.LOG_LEVEL ?? "info"
 };

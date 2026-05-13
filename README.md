@@ -1,12 +1,12 @@
 # tcgalert
 
-Production-ready Node.js + TypeScript készletfigyelő magyar TCG webshopokhoz. A TCGbolt, CobraCard és GameRunner Pokémon kategóriáit működő adapter figyeli.
+Production-ready Node.js + TypeScript készletfigyelő magyar TCG webshopokhoz. A TCGbolt, CobraCard, GameRunner, Reflexshop, Metagames, Card Empire, Pokéka és Pöttyös Zebra Pokémon kategóriáit működő adapter figyeli.
 
 ## Funkciók
 
 - Új termék, restock, elfogyás, ár-, készletmennyiség- és termékadat-változás detektálása.
 - SQLite adatbázis Prisma klienssel és verziózott SQL migrációkkal.
-- Adapter alapú webshop integráció TCGbolt, CobraCard és GameRunner támogatással.
+- Adapter alapú webshop integráció TCGbolt, CobraCard, GameRunner, Reflexshop, Metagames, Card Empire, Pokéka és Pöttyös Zebra támogatással.
 - Cheerio HTML parsing, Axios HTTP kliens, exponential backoff retry, rate limit és egyedi user-agent.
 - Strukturált Pino log console-ra és `logs/app.log` fájlba.
 - `product_events` adatbázis event log.
@@ -45,15 +45,18 @@ docker compose up --build -d
 ```env
 SCAN_INTERVAL_SECONDS=60
 DISCORD_WEBHOOK_URL=
+PUSHOVER_API_TOKEN=
+PUSHOVER_USER_KEY=
 DATABASE_URL=file:../data/tcgalert.db
 USER_AGENT=tcgalert/1.0 (+https://example.com/contact)
 REQUEST_TIMEOUT_MS=15000
-ENABLED_STORES=tcgbolt,cobracard,gamerunner
+ENABLED_STORES=tcgbolt,cobracard,gamerunner,reflexshop,metagames,cardempire,pokeka,pottyoszebra
 REQUEST_MIN_DELAY_MS=1200
 REQUEST_RETRIES=3
 TCGBOLT_SCAN_DETAIL_PAGES=true
 COBRACARD_SCAN_DETAIL_PAGES=true
 GAMERUNNER_SCAN_DETAIL_PAGES=true
+REFLEXSHOP_SCAN_DETAIL_PAGES=true
 ALERT_ON_NEW_PRODUCTS=true
 LOG_LEVEL=info
 ```
